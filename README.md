@@ -1,234 +1,99 @@
 > **本仓库是 fork，非原作者项目**
 >
 > - **原项目：** [WJZ-P/LiteLoaderQQNT-Encrypt-Chat](https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat)（作者 **WJZ_P**）
-> - **移植说明：** 本 fork 将原项目 Encrypt Chat 3.0.0 移植到 **QwQNT** 框架并重新打包为 `qwqnt-encrypt-chat` **3.2.1**，安装包见 [Releases](https://github.com/QingXuer/LiteLoaderQQNT-Encrypt-Chat/releases)。
-> - **出处与致谢：** 源码、图标与设计均来自原项目，沿用原项目 [EPL-2.0](LICENSE) 许可；感谢原作者的开源与授权（原作者表态：移植只需标明出处即可）。
-> - 本 fork 的移植改动与原项目无关，相关问题请反馈至本仓库 Issues。
+> - **移植说明：** 本仓库将原项目 Encrypt Chat 3.0.0 移植到 **QwQNT** 框架，当前版本 `qwqnt-encrypt-chat` **3.2.1**，安装包见 [Releases](https://github.com/QingXuer/LiteLoaderQQNT-Encrypt-Chat/releases)。
+> - **出处与致谢：** 源码、图标与设计均来自原项目，沿用原项目 [EPL-2.0](LICENSE) 许可；感谢原作者的开源与授权。
+> - 相关问题请反馈至本仓库 Issues。
 
 ---
 
-## 一款基于NTQQ Liteloader的加密聊天插件。
+# 加密聊天 · QwQNT 原生版
 
-<!-- PROJECT SHIELDS -->
+本插件基于 [WJZ_P / Encrypt Chat 3.0.0](https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/tree/bf66d9acc4649082d65dfa7d223319b60db8ca4c) 移植。支持聊天文字、图片及附件的本地加解密，主窗口和独立聊天窗口共享开关。版本 `3.2.1`，源码与原图标采用 [EPL-2.0](LICENSE)。本目录即插件，无需构建或下载 npm 依赖。
 
+## 适用版本
 
+| 组件 | 版本 |
+| --- | --- |
+| QQ | `9.9.31-49599 (64 位)` |
+| QwQNT Core | `v0.1.0` |
+| QwQNT Framework | `v0.1.0` |
+| 加密聊天插件 | `3.2.1`（`qwqnt-encrypt-chat`） |
 
-<p align="center" style="margin-left: 50%">
+移植、打包与验证均基于上述配置。其他 QQ 或 QwQNT 版本未经验证，版本变化可能影响使用。
 
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
+## 前置插件与可选联动
 
-</p>
+| 插件标识 | 版本与要求 | 用途 |
+| --- | --- | --- |
+| [`qwqnt-ipc-interceptor`](https://github.com/qwqnt-community/qwqnt-ipc-interceptor) | 必需，`^1.2.1` | 主进程通过 `IpcInterceptor` 处理发出的消息、登录会话变化及图片关联 |
+| [`qwqnt-hako`](https://github.com/qwqnt-community/qwqnt-hako) | 必需，`^1.0.3` | 提供设置页和窗口事件 |
+| [`qwqnt-qimg-bed`](https://github.com/Aegisir/qwqnt-qimg-bed)（QLogo-Img） | 可选，`^1.0.0` | 图床模式通过 `qimg-bed:upload-bytes` 上传加密后的 PNG |
 
-<!-- PROJECT LOGO -->
+[package.json](package.json) 中的 `qwqnt-qimg-bed?` 末尾带有问号，表示图床可选。**首次安装或从 3.2.0 及更早版本升级时，插件会自动选择文件传输方式。** QLogo-Img 已加载时默认使用图床，缺少或停用时使用 QQ 原生附件。无需先打开设置页。文字和图片消息不受影响。
 
-<p align="center">
-  <a href="https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/">
-    <img src="src/assests/chat_blue.svg" alt="Logo" width="150" height="150" style="color: #66ccff;margin: 0">
-  </a>
-  <h1 align="center">Encrypt Chat</h1>
-  <p align="center">
-    <a href="https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat">查看Demo</a>
-    ·
-    <a href="https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/issues">报告Bug</a>
-    ·
-    <a href="https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/issues">提出新特性</a>
-  </p>
-</p>
+有图床时仍可在「设置 → 加密聊天 → 文件传输」手动选择「QQ 原生附件」并保存，重启后保留。重新选择「QLogo-Img 图床」并保存可恢复自动选择。未加载图床时，保存其他设置不会固定为原生模式。图床上传或校验失败会中止当次发送，不自动重发。
 
-<p align="center">
-  <a href="https://www.bilibili.com/video/BV12x411y7SN">
-    <img src="src/assests/凉雨.jpg" alt="凉雨">
-  </a>
-</p>
-<h2 align="center">"将世界最后的空白刻印在斑驳心海
-而我等蜉蝣只得抒发不足日的无奈"</h2>
+## 安装
 
-## 目录
+1. 准备 QwQNT，退出 QQ，依次安装 IPC 拦截器、Hako，按需安装 QLogo-Img。
+2. 从 [Releases](https://github.com/QingXuer/LiteLoaderQQNT-Encrypt-Chat/releases) 下载 `qwqnt-encrypt-chat-3.2.1.zip`，右键 ZIP，选择「解压到同名文件夹」，把生成的整个文件夹放入 `qwqnt-storage/plugins/`。确认 `plugins/qwqnt-encrypt-chat-3.2.1/package.json` 存在。目录名可省略版本号。升级时先移出旧插件，保留 `configs/` 和 `data/`。无需 LiteLoader 或兼容层。
+3. 重启 QQ，在设置的 QwQNT 区域打开「加密聊天」。新安装或原先没有默认密钥时，使用内置值 `Sylphiette·Greyrat`。已有自定义密钥会保留。**内置值随插件公开，私密聊天请改用双方约定的随机长密钥。**
+4. 在聊天输入区点击锁形按钮或按 Ctrl + E。按钮点亮且发送按钮出现「加密」时，发送的普通文字、图片及文件会进行保护。首次安装默认关闭加密发送，开启「默认解密」。图片明文缓存默认在退出 QQ 时清理。
 
-- [Encrypt Chat](#projectname)
-    - [目录](#目录)
-        - [上手指南](#上手指南)
-            - [开发前的配置要求](#开发前的配置要求)
-            - [**插件安装步骤**](#安装步骤)
-        - [**使用方法**](#使用方法)
-        - [版权说明](#版权说明)
-        - [鸣谢](#鸣谢)
-        - [重要声明](#重要声明)
+## 收发与显示
 
-## 注意
+在「设置 → QwQNT → 加密聊天」修改后点击「保存设置」。升级时沿用原「自动解密收到的消息」的选择。开启加密发送时始终尝试解密，关闭发送后才看「默认解密」。解密需要匹配的密钥。
 
-#### 当前插件最适配的QQ版本是9.9.15-26909，下方有对应QQ版本的下载链接。更高版本可能出现未知bug。
+| 加密发送 | 默认解密 | 自动解密文字和图片 |
+|---|---|---|
+| 开 | 开 | 是 |
+| 开 | 关 | 是 |
+| 关 | 开 | 是 |
+| 关 | 关 | 否，恢复显示原消息并关闭预览 |
 
-## 上手指南
+单张图片、混合图文和纯文字解密成功后，收发两侧的气泡都用主题色高亮。图片与下方的「已解密图片」共用一圈外框。更改颜色会立即更新现有气泡。普通消息不会保留高亮。
 
-###### 开发前的配置要求
+「图片外显文本」是新发加密图片的公开摘要，默认为 `[图片]`。可输入最多 80 个字符的单行文本，留空保存可恢复默认。请勿填入私密内容。它与文字外显风格、解密后本机显示的提示分别生效。
 
-1. 请安装LiteLoader，项目地址为 https://github.com/LiteLoaderQQNT/LiteLoaderQQNT
-   
-2. 下面是社区开发的LiteLoader快捷安装脚本项目，新手请直接下载下面的即可。
-   https://github.com/Mzdyl/LiteLoaderQQNT_Install/
+## 在 QQ 中看图
 
-#### 此处提供两个链接：
+点击解密图片，或在图片获得焦点时按 Enter 或空格，可打开 QQ 原生图片查看器。滚轮缩放，左右方向键翻图。每次从当前会话已载入的图片中取相邻的最多 32 张，按消息顺序排列，定位到你点击的图片。可用的解密图片和 QQ 已确认属于本会话的本地普通原图都能加入列表。不会为了翻图自动下载其他原图。
 
-- [LiteLoader QQNT 下载地址](https://github.com/LiteLoaderQQNT/LiteLoaderQQNT/releases)
-- [LiteLoader QQNT 安装脚本](https://github.com/Mzdyl/LiteLoaderQQNT_Install/releases)
+启用图片缓存时，QQ 使用已校验的解密图片文件。选择「关闭写盘」后，插件在 QQ 看图窗口内解密并显示，仍可缩放和翻图。此时 QQ 的文件操作针对的是加密载体，因此插件不提供依赖明文文件的复制、另存等操作。仅有未发送的本地预览、原图或缓存失效且无法恢复，或原生入口不可用时，会保留窗口内预览。
 
-#### 对于网络不好的用户，可以使用以下直链进行下载：
-- [LiteLoader QQNT 安装器直链][LL-installer-link]
-- [QQ9.9.15.26909_x64 版本直链][oldQQ-download-link]
+## 解密缓存
 
-###### 安装步骤
+切回会话时复用已解密的结果。每个聊天窗口临时保留最近的文字和小图，文字最多 256 条、约 1 MiB，图片最多 16 张、约 4 MiB。聊天文字不写入磁盘。正在显示的消息和浏览器解码图片还会占用内存。
 
+**已解密的图片会以明文保存**在 `qwqnt-storage/data/qwqnt-encrypt-chat/decryptedImgs`。能读取此目录的人也能查看图片。容量上限为 256 MiB、512 张，达到任一限制就淘汰较久未用的图片。缓存只供当前账号、会话、密钥及对应的原图使用，改动或损坏时重新读取加密原图。大图可通过 QwQNT 的本地存储接口加载。
 
-1. 下载release中的最新版本
-2. 解压后把整个解压出来的文件夹拖动到Plugins目录下即可。
-3. 重启QQ，LiteLoader会自动加载Encrypt Chat插件。
+- **退出 QQ 时清理（默认）**。正常退出时清理，异常退出留下的缓存会在下次启动时重试清理。
+- **最多保留 7 天**。允许跨重启复用。启动和写入时清理过期文件，过期图片不再复用。
+- **关闭写盘**。保存后清理已有图片缓存，只在内存中临时预览。
 
-### 注意，如果使用了上面的install脚本安装liteloader，QQ设置会自带插件商店，在插件商店里可以一键安装本插件。
+「清空缓存」同时清理图片磁盘缓存和各窗口的临时缓存，保留当前正在显示的消息。切换账号、更换密钥、切换缓存模式或同时关闭两个收发开关时也会清空缓存。只清理本插件创建的缓存文件，保留原图、已另存的附件和密文发件箱。
 
-# 使用方法
+## 操作
 
-## 1. 打开QQ，随便选择一个聊天对象。支持独立窗口加密
-<p align="center">
-  <a href="https://www.bilibili.com/video/BV12x411y7SN">
-    <img src="src/assests/markdown/chatWindow.png" alt="聊天界面" style="width: 500px">
-  </a>
-</p>
+- **默认密钥**以密码框显示。点击右侧眼睛查看或隐藏当前值，直接编辑后点击「保存设置」。保存、重新载入、重置或离开页面时会重新遮挡。默认密钥不能为空。只修改其他设置不会重写密码框中的内容。
+- **独立密钥**优先于默认密钥。群聊填写群号，私聊填写对方 UID。每行密码框右侧的眼睛只控制这一行。可直接编辑已保存的密钥，点击「保存设置」生效。保存、重新载入、重置、切换设置页或窗口失去焦点时会重新遮挡。只改备注可保留密钥，更改群号或 UID 后须重新填写密钥。使用「移除」删除对应会话的独立配置。
+- 外显文字有猫、狗、鸟、邦布、丘丘、尼尔六种风格。主题颜色、显示原外显文字及输入区提示可单独设置。复制明文请使用消息下的「复制」。
+- **图片**沿用上游的加密 GIF 格式。保留源图，单张原图上限 32 MiB。两种文件传输模式下均先在本机加密，再由 QQ 导入原图缓存。导入或校验失败会中止发送。收到图片后需要 QQ 的本地原图，只有缩略图时请先查看原图，然后回到聊天窗口。点击解密图片可放大。旧版未成功发送但仍有本机密文的图片可能显示「本地预览 · 未发送」，不会自动重发。
+- **文件**上限 20 MiB。建议收发双方都用本移植版。两种文件传输模式只影响文件消息，图片不上传图床。
+  - **QLogo-Img 图床（已加载时默认）**。仅向已安装的图床插件传递加密后的 PNG，名称固定为 `encrypted.png`。原始文件名、文件内容、共享密钥不会以明文交给图床。图床插件可能在本机保留密文链接及上传时间，第三方服务也可见上传大小和时间。发送端通过主进程回读密文，确认内容一致后才提交加密附件卡片。接收端点击「下载并解密」并选择本地保存位置。只接受 HTTPS 下的 `p.qlogo.cn` 或 `p.qpic.cn` 直接链接，拒绝跳转及非标准端口。不使用聊天发来的脚本或凭据。若图床转换为 JPEG、缩放、截断或不可用，操作中止。请自行改为 QQ 原生附件后再发。上传后取消时，已传的密文可能仍存于图床。
+  - **QQ 原生附件**。将加密文件作为随机文件名的 `.ec` 附件发送。接收端先通过 QQ 下载文件，再点「解密已下载的 .ec 附件」，也可在相应聊天窗口右键点击加密按钮，手动选择下载的文件并另存。使用默认密钥时也可从设置页解密。不会自动执行或覆盖解密的文件。
 
-## 2. 在聊天界面的输入栏右上方会有插件图标，点击即可启用，可以按Ctrl+E快速开关加密功能
+## 迁移与边界
 
-<p align="center">
-  <a href="https://www.bilibili.com/video/BV12x411y7SN">
-    <img src="src/assests/markdown/funcBar.png" alt="功能窗口">
-  </a>
-</p>
+- 用「导入旧版 config.json」显式选择原安装目录中的配置。会询问是否覆盖本插件保存的设置，导入后发送保持关闭。不会搜索、复制或删除旧安装目录。旧版默认密钥为空时会使用本版内置值，收发双方需要使用相同的密钥。
+- 文字与图片保持 v3.0.0 的 AES-256-GCM 封装、密钥选择和外显编码。只能使用有权使用的会话密钥。与旧版比对时双方须使用同一密钥、同一会话规则。旧版已下载的 PNG 附件可通过「解密本地文件」用原默认密钥打开。旧图床卡片仅提供手动复制 HTTPS 链接和选择本地文件，不自动联网。新文件格式包含已认证的文件名和内容，原版客户端无法直接打开这两种新附件。
+- 仅处理 QQ 的 `nodeIKernelMsgService/sendMsg` 通道。@、表情、引用和会话元数据仍由 QQ 处理。未知元素类型在加密发送开启时会中止这条请求。QQ 的转发、屏幕、通知、草稿、客户端日志、其他已安装插件及第三方服务不属于本插件可以保护的范围。与对方验证通过前不要发送敏感内容。
+- 参数及系统密钥库封装的密钥位于 `configs/qwqnt-encrypt-chat/config.json`。系统存储不可用时拒绝保存密钥，系统账号更换后可能需要重新导入。配置损坏或密钥库锁定时会暂停发送，修复或恢复配置后重启。密文附件暂存于 `data/qwqnt-encrypt-chat/outbox`，启动时仅清理此目录内由插件生成的七天前密文。原图、原始文件及已另存的文件不在清理范围。
+- QwQNT 主进程可通过 `globalThis[Symbol.for('qwqnt-encrypt-chat.enabled')]?.()` 查询当前保护开关。只返回布尔值。
 
-## 3. 加密类型：
-- ## 文字加密 
-  - ### 打字，点击发送即可看到效果。显示的明文共有**六种**加密语，具体请在设置中查看。
+## 验证
 
-- ## 图片加密 
-  - ### 跟打字类似，直接发送即可。
+使用 Node.js 22.16 或更高版本运行 `node --test test/port.test.cjs`。测试密钥和附件为临时数据，图床、登录会话和 QQ 数据通道均由模拟对象提供。另可在可以加载 Playwright 的开发环境运行 `node test/ui.cjs`，环境变量 `QEC_TEST_BROWSER` 可指定 Chromium 或 Edge。将 `QWQNT_HAKO_RENDERER` 指向 Hako 的 `renderer/index.js` 可检查实际设置页注册。浏览器测试覆盖深浅主题、窄窗口、四种开关组合、纯图片高亮、预览、切换会话后的请求次数和异步消息复用。
 
-- ## 文字加密 
-  - ### 跟普通QQ上传文件的方式一样。需要在开启加密功能后再上传。由于限制只支持**20M**以下文件的发送。
-  
-
-### 加密对比图如下：
-<div style="display: flex; justify-content: center; align-items: center;">
-  <a href="https://www.bilibili.com/video/BV12x411y7SN">
-    <img src="src/assests/markdown/encryptedMessage.png" alt="消息">
-  </a>
-  <a href="https://www.bilibili.com/video/BV12x411y7SN">
-    <img src="src/assests/markdown/normalMessage.png" alt="消息" style="width: 400px">
-  </a>
-  <a href="https://www.bilibili.com/video/BV12x411y7SN">
-    <img src="src/assests/markdown/encryptedFile.png" alt="消息" style="width: 500px">
-  </a>
-</div>
-
-## 4.更多内容请在QQ设置中查看
-
-## 版权说明
-
-该项目签署了EPL-2.0 license
-授权许可，详情请参阅 [LICENSE](https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/blob/main/LICENSE)
-
-## 鸣谢
-
-- [LiteLoader QQNT](https://github.com/LiteLoaderQQNT/LiteLoaderQQNT?tab=readme-ov-file)
-- [LiteLoader Euphony](https://github.com/LiteLoaderQQNT/LiteLoaderQQNT?tab=readme-ov-file)
-- [NapCat](https://github.com/NapNeko/NapCatQQ)
-- [LLOneBot](https://github.com/LLOneBot/LLOneBot)
-
-
-## 重要声明
-### 本项目仅供交流学习使用，**禁止**用于一切非法用途！任何问题概不负责。(｡•́︿•̀｡) 
-
-### **因项目特殊性，不接受任何形式的赞助、捐赠等基于本项目的利益输送行为。**
-
-## 📝 To Do List
-
-- [x] **支持图片加密**
-   - [x] 实现对图片文件的加密功能，保护用户隐私。
-
-    
-- [x] **支持文件加密**  
-   - [x] 提供对文件格式的加密支持。
-
-
-- [x] **消息使用 MD5 校验**
-   - [x] 使用aes-256-gcm算法，自带哈希校验。
-
-
-- [x] **支持修改主题色**  
-   - [x] 允许用户自定义应用的主题颜色，提升用户体验。
-
-
-- [x] **支持更多的语种**  
-   - [x]  当前仅为bangboo语，后续增加喵喵语等
-
-
-- [x] **增加开启快捷键** (已完成,Ctrl+E)
-   - [x] ctrl+e比较合适
-
-
-- [x] **支持单独群，QQ 用户单独密钥** (部分实现，实现群密钥)
-   - [x] 为不同的群组提供独立的加密密钥。
-   - [x] 为不同的QQ用户提供单独加密密钥。
-
-- [ ] **支持时间轮转密钥** 
-   - [ ] 使得加密消息有时间限制，无法查看之前时间段的加密内容。
-
-
-### 待修复bug
-
-- ~~右键复制解密消息时，复制到的文本依然是原文~~(现在支持默认密钥消息的复制)
-- ~~解密后如果是URL，URL不可点击~~
-- ~~多开独立窗口时，只有主窗口的加密会生效。~~
-- ~~发送较大图片时，因为QQ默认不下载原图，会导致解密失败，需要双击原图图片才可以正常渲染~~
-- 发表情包应该注意大小，不要以图片的格式发，太大了
-- ~~引用回复加密消息，引用中的还是密文~~
-## 如果您喜欢本项目，请给我点个⭐吧(๑>◡<๑)！
-
-## ⭐ Star 历史
-
-[![Stargazers over time](https://starchart.cc/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg?variant=adaptive)](https://starchart.cc/WJZ-P/LiteLoaderQQNT-Encrypt-Chat)
-<!-- links -->
-
-[your-project-path]:WJZ-P/LiteLoaderQQNT-Encrypt-Chat
-
-[contributors-shield]: https://img.shields.io/github/contributors/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg?style=flat-square
-
-[contributors-url]: https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/graphs/contributors
-
-[forks-shield]: https://img.shields.io/github/forks/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg?style=flat-square
-
-[forks-url]: https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/network/members
-
-[stars-shield]: https://img.shields.io/github/stars/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg?style=flat-square
-
-[stars-url]: https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/stargazers
-
-[issues-shield]: https://img.shields.io/github/issues/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg?style=flat-square
-
-[issues-url]: https://img.shields.io/github/issues/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg
-
-[license-shield]: https://img.shields.io/github/license/WJZ-P/LiteLoaderQQNT-Encrypt-Chat.svg?style=flat-square
-
-[license-url]: https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat/blob/main/LICENSE
-
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=flat-square&logo=linkedin&colorB=555
-
-[linkedin-url]: https://linkedin.com/in/shaojintian
-
-[oldQQ-download-link]:https://dldir1.qq.com/qqfile/qq/QQNT/448e164c/QQ9.9.15.26909_x64.exe
-
-[LL-installer-link]:https://ats-prod.oss-accelerate.aliyuncs.com/18734247705198dcb594916e8ba1facc
-
-[//]: # (不知道写点啥)
+移植基线为 QwQNT 0.1.0 与 QQ 9.9.31-49599 的接口和界面结构。看图入口采用 QQ 的 `BusinessApi/openMediaViewer`，参数参考[公开接口记录](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix/blob/bcdad1966a3f910bf520aa3f24a8fde75845f211/docs/闪传卡片渲染.md)。本版使用临时测试图片在 Windows QQ 中验证了原生窗口、选中位置、翻图和缩放。另用模拟配置测试了独立密钥编辑和遮挡。未向真实会话发消息，未进行跨设备接收或实际图床上传测试。QQ 版本及图床服务变化可能影响使用。
