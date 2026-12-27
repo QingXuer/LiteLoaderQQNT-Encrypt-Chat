@@ -1,3 +1,12 @@
+> **本仓库是 fork，非原作者项目**
+>
+> - **原项目：** [WJZ-P/LiteLoaderQQNT-Encrypt-Chat](https://github.com/WJZ-P/LiteLoaderQQNT-Encrypt-Chat)（作者 **WJZ_P**）
+> - **移植说明：** 本 fork 将原项目 Encrypt Chat 3.0.0 移植到 **QwQNT** 框架并重新打包为 `qwqnt-encrypt-chat` **3.2.1**，安装包见 [Releases](https://github.com/QingXuer/LiteLoaderQQNT-Encrypt-Chat/releases)。
+> - **出处与致谢：** 源码、图标与设计均来自原项目，沿用原项目 [EPL-2.0](LICENSE) 许可；感谢原作者的开源与授权（原作者表态：移植只需标明出处即可）。
+> - 本 fork 的移植改动与原项目无关，相关问题请反馈至本仓库 Issues。
+
+---
+
 ## 一款基于NTQQ Liteloader的加密聊天插件。
 
 <!-- PROJECT SHIELDS -->
